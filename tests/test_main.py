@@ -32,7 +32,11 @@ def test_the_api_responds() -> None:
 
 def test_chatbot_forwards_the_message_and_context_as_a_guest(monkeypatch: MonkeyPatch) -> None:
     first = {"message": "Asa ang tindahan?"}
-    follow_up = {"message": "What time does it open?", "context_token": "branch-context"}
+    follow_up = {
+        "message": "What time does it open?",
+        "context_token": "branch-context",
+        "choice_token": "original-choice",
+    }
     replies = [
         {
             "data": {
@@ -104,6 +108,18 @@ def test_chatbot_forwards_retry_after_from_laravel(monkeypatch: MonkeyPatch) -> 
     response = client.post("/api/chatbot", json={"message": "Hello"})
     assert response.status_code == 429
     assert response.headers["Retry-After"] == "17"
+
+
+def test_chatbot_preserves_invalid_choice_as_a_client_error(monkeypatch: MonkeyPatch) -> None:
+    def invalid_choice(request: Request, timeout: int) -> BytesIO:
+        raise HTTPError(request.full_url, 422, "Validation error", None, None)
+
+    monkeypatch.setattr(main, "urlopen", invalid_choice)
+
+    response = client.post("/api/chatbot", json={"message": "Any price", "choice_token": "expired"})
+
+    assert response.status_code == 422
+    assert "follow-up is no longer available" in response.json()["detail"]
 
 
 def test_chatbot_disallows_plain_http_for_nonlocal_upstream(monkeypatch: MonkeyPatch) -> None:

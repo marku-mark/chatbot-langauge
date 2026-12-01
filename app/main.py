@@ -87,6 +87,7 @@ def api() -> dict[str, str]:
 class ChatbotMessage(BaseModel):
     message: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=1000)]
     context_token: str | None = Field(default=None, max_length=16384)
+    choice_token: str | None = Field(default=None, max_length=16384)
 
 
 class ChatbotReply(BaseModel):
@@ -121,6 +122,8 @@ def chatbot(message: ChatbotMessage) -> ChatbotResponse:
             retry_after = error.headers.get("Retry-After")
             headers = {"Retry-After": retry_after} if retry_after else None
             raise HTTPException(429, "Too many chatbot requests. Try again shortly.", headers=headers) from None
+        if error.code == 422 and message.choice_token is not None:
+            raise HTTPException(422, "This follow-up is no longer available. Please ask your question again.") from None
         raise HTTPException(502, "Capstone could not answer the chatbot request.") from None
     except TimeoutError, URLError:
         raise HTTPException(503, "The Capstone chatbot is temporarily unavailable.") from None
