@@ -1,7 +1,8 @@
 import json
 import platform
+from email.message import Message
 from io import BytesIO
-from urllib.error import URLError
+from urllib.error import HTTPError, URLError
 from urllib.request import Request
 
 import fastapi
@@ -41,7 +42,7 @@ def test_chatbot_forwards_the_message_and_context_as_a_guest(monkeypatch: Monkey
     }
 
     def capstone(request: Request, timeout: int) -> BytesIO:
-        assert request.full_url == "http://capstone.test/api/v1/chatbot"
+        assert request.full_url == "https://capstone.test/api/v1/chatbot"
         assert request.get_method() == "POST"
         assert request.data is not None
         assert json.loads(request.data) == payload
@@ -49,7 +50,7 @@ def test_chatbot_forwards_the_message_and_context_as_a_guest(monkeypatch: Monkey
         assert timeout == 35
         return BytesIO(json.dumps(reply).encode())
 
-    monkeypatch.setenv("CAPSTONE_BASE_URL", "http://capstone.test/")
+    monkeypatch.setenv("CAPSTONE_BASE_URL", "https://capstone.test/")
     monkeypatch.setattr(main, "urlopen", capstone)
     response = client.post("/api/chatbot", json=payload, headers={"Authorization": "Bearer client-token"})
 
@@ -72,3 +73,20 @@ def test_chatbot_rejects_a_blank_message() -> None:
     response = client.post("/api/chatbot", json={"message": "   "})
 
     assert response.status_code == 422
+
+
+def test_chatbot_forwards_retry_after_from_laravel(monkeypatch: MonkeyPatch) -> None:
+    def throttled(request: Request, timeout: int) -> BytesIO:
+        headers = Message()
+        headers["Retry-After"] = "17"
+        raise HTTPError(request.full_url, 429, "Throttled", headers, None)
+
+    monkeypatch.setattr(main, "urlopen", throttled)
+    response = client.post("/api/chatbot", json={"message": "Hello"})
+    assert response.status_code == 429
+    assert response.headers["Retry-After"] == "17"
+
+
+def test_chatbot_disallows_plain_http_for_nonlocal_upstream(monkeypatch: MonkeyPatch) -> None:
+    monkeypatch.setenv("CAPSTONE_BASE_URL", "http://capstone.test")
+    assert client.post("/api/chatbot", json={"message": "Hello"}).status_code == 503

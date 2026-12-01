@@ -9,6 +9,7 @@ dependencies = [
 ]
 
 [dependency-groups]
+evaluation = ["scikit-learn>=1.8,<2"]
 dev = [
     "httpx2>=2.16.2",
     "pytest>=9.2.0",

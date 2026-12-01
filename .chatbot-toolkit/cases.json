@@ -1,32 +1,218 @@
 [
   {
     "id": "en-store-location",
+    "family": "english-store-location",
+    "split": "development",
     "language": "en",
     "messages": ["Where can I visit the Battlefront store in Sagay?"]
   },
   {
     "id": "tl-mixed-product",
+    "family": "tagalog-office-keyboard",
+    "split": "held_out",
     "language": "tl",
     "messages": ["Mayroon ba kayong wireless keyboard na pang-office?"]
   },
   {
     "id": "ceb-store-location",
+    "family": "cebuano-store-location",
+    "split": "held_out",
     "language": "ceb",
     "messages": ["Asa mo dapit sa Sagay?"]
   },
   {
     "id": "hil-store-location",
+    "family": "hiligaynon-store-location",
+    "split": "held_out",
     "language": "hil",
     "messages": ["Diin kamo dampi sa Sagay?"]
   },
   {
     "id": "en-short-ambiguous",
+    "family": "shared-price-word",
+    "split": "held_out",
     "language": "en",
     "messages": ["Barato?"]
   },
   {
     "id": "hil-language-preference",
+    "family": "explicit-reply-preference",
+    "split": "development",
     "language": "hil",
-    "messages": ["Reply in Hiligaynon.", "Where is the Sagay store?", "What time does it open?"]
+    "messages": ["Reply in Hiligaynon.", "Where is the Sagay store?", "What time does it open?"],
+    "expected_turns": [{"turn": 1, "language": "hil"}, {"turn": 2, "language": "hil"}, {"turn": 3, "language": "hil"}]
+  },
+  {
+    "id": "en-catalog-exact-price",
+    "family": "catalog-exact-price",
+    "split": "development",
+    "language": "en",
+    "messages": ["What is the price of Benchmark Atlas GPU?"],
+    "expected_category": "product",
+    "contains": ["Benchmark Atlas GPU", "4,000"]
+  },
+  {
+    "id": "en-pc-builder-approved-faq",
+    "family": "approved-pc-builder-guidance",
+    "split": "development",
+    "language": "en",
+    "messages": ["How do I use PC Builder?"],
+    "expected_category": "faq",
+    "contains": ["PC Builder"]
+  },
+  {
+    "id": "en-other-branch-stock",
+    "family": "other-branch-stock",
+    "split": "development",
+    "language": "en",
+    "messages": ["What is in stock at the Escalante branch?"],
+    "contains": ["Sagay"]
+  },
+  {
+    "id": "hil-catalog-price",
+    "family": "regional-exact-price",
+    "split": "development",
+    "language": "hil",
+    "messages": ["Tagpila gid ang Benchmark Atlas GPU?"],
+    "expected_turns": [{"turn": 1, "language": "hil"}],
+    "contains": ["Benchmark Atlas GPU", "Presyo: PHP 4,000"]
+  },
+  {
+    "id": "ceb-catalog-price",
+    "family": "regional-exact-price",
+    "split": "development",
+    "language": "ceb",
+    "messages": ["Pila gyud ang Benchmark Atlas GPU?"],
+    "expected_turns": [{"turn": 1, "language": "ceb"}],
+    "contains": ["Benchmark Atlas GPU", "Presyo: PHP 4,000"]
+  },
+  {
+    "id": "tl-catalog-price",
+    "family": "regional-exact-price",
+    "split": "development",
+    "language": "tl",
+    "messages": ["Magkano po ang Benchmark Atlas GPU?"],
+    "expected_turns": [{"turn": 1, "language": "tl"}],
+    "contains": ["Benchmark Atlas GPU", "4,000"]
+  },
+  {
+    "id": "en-retired-product",
+    "family": "retired-product-facts",
+    "split": "held_out",
+    "language": "en",
+    "messages": ["How much is the Benchmark Retired GPU?"],
+    "expected_turns": [{"turn": 1, "language": "en"}],
+    "not_contains": ["3,000"]
+  },
+  {
+    "id": "en-clarify-catalog-and-store",
+    "family": "catalog-and-store-clarification",
+    "split": "development",
+    "language": "en",
+    "messages": ["How much is Benchmark Atlas GPU and where is your store?"],
+    "expected_turns": [{"turn": 1, "language": "en"}],
+    "contains": ["Which would you like to ask about first"]
+  },
+  {
+    "id": "en-catalog-multipart",
+    "family": "two-catalog-sections",
+    "split": "held_out",
+    "language": "en",
+    "messages": ["Show me GPUs and keyboards"],
+    "expected_turns": [{"turn": 1, "language": "en"}],
+    "parts": [
+      {"id": "gpu", "turn": 1, "contains": ["Benchmark Atlas GPU"]},
+      {"id": "keyboard", "turn": 1, "contains": ["Benchmark Pavo Wireless Keyboard"]}
+    ]
+  },
+  {
+    "id": "en-keyboard-typo",
+    "family": "catalog-spelling",
+    "split": "development",
+    "language": "en",
+    "messages": ["Do you have a wireless keybord?"],
+    "expected_category": "product",
+    "contains": ["Benchmark Pavo Wireless Keyboard"]
+  },
+  {
+    "id": "tl-code-switched-keyboard-budget",
+    "family": "code-switched-budget",
+    "split": "development",
+    "language": "tl",
+    "messages": ["Mayroon ba kayong wireless keyboard under PHP 1,000?"],
+    "expected_turns": [{"turn": 1, "language": "tl"}],
+    "contains": ["Benchmark Pavo Wireless Keyboard"]
+  },
+  {
+    "id": "ceb-stock-follow-up",
+    "family": "ordinal-free-stock-follow-up",
+    "split": "development",
+    "language": "ceb",
+    "messages": ["Naa moy Benchmark Atlas GPU?", "Available pa?"],
+    "expected_turns": [{"turn": 1, "language": "ceb"}, {"turn": 2, "language": "ceb"}],
+    "contains": ["Benchmark Atlas GPU", "Sagay"]
+  },
+  {
+    "id": "hil-topic-change-to-keyboard",
+    "family": "branch-to-product-switch",
+    "split": "development",
+    "language": "hil",
+    "messages": ["Diin ang inyo tindahan sa Sagay?", "May keyboard kamo sa Sagay?"],
+    "expected_turns": [{"turn": 1, "language": "hil"}, {"turn": 2, "language": "hil"}],
+    "parts": [{"id": "store", "turn": 1, "contains": ["Sagay"]}],
+    "contains": ["Benchmark Pavo Wireless Keyboard"]
+  },
+  {
+    "id": "en-explicit-unavailable-product",
+    "family": "explicit-out-of-stock",
+    "split": "development",
+    "language": "en",
+    "messages": ["Is the Benchmark Nova GPU in stock at Sagay?"],
+    "expected_category": "product",
+    "contains": ["Benchmark Nova GPU"],
+    "not_contains": ["In stock at Sagay"]
+  },
+  {
+    "id": "en-budget-excludes-price-at-limit",
+    "family": "strict-price-bound",
+    "split": "development",
+    "language": "en",
+    "messages": ["Show me graphics cards under PHP 4,000."],
+    "expected_category": "product",
+    "not_contains": ["Benchmark Atlas GPU", "Benchmark Retired GPU"]
+  },
+  {
+    "id": "en-budget-includes-price-at-limit",
+    "family": "strict-price-bound",
+    "split": "development",
+    "language": "en",
+    "messages": ["Show me graphics cards up to PHP 4,000."],
+    "expected_category": "product",
+    "contains": ["Benchmark Atlas GPU", "4,000"],
+    "not_contains": ["Benchmark Retired GPU"]
+  },
+  {
+    "id": "ceb-short-typo-follow-up",
+    "family": "cebuano-short-typo-hardware",
+    "split": "held_out",
+    "language": "ceb",
+    "messages": ["Tubag sa Cebuano.", "Pila?", "Naa pa bay wireless keybaord karon?"],
+    "expected_turns": [{"turn": 1, "language": "ceb"}, {"turn": 2, "language": "ceb"}, {"turn": 3, "language": "ceb"}]
+  },
+  {
+    "id": "hil-short-typo-follow-up",
+    "family": "hiligaynon-short-typo-hardware",
+    "split": "held_out",
+    "language": "hil",
+    "messages": ["Sabat sa Hiligaynon.", "Pila?", "May ara pa kamo sang wireles keyboard subong?"],
+    "expected_turns": [{"turn": 1, "language": "hil"}, {"turn": 2, "language": "hil"}, {"turn": 3, "language": "hil"}]
+  },
+  {
+    "id": "tl-code-switched-price-budget",
+    "family": "tagalog-code-switch-budget-typo",
+    "split": "held_out",
+    "language": "tl",
+    "messages": ["Sagot sa Tagalog.", "May wireles keyboard po ba na hanggang PHP 1,000?"],
+    "expected_turns": [{"turn": 1, "language": "tl"}, {"turn": 2, "language": "tl"}]
   }
 ]

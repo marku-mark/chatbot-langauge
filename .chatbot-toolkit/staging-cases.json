@@ -1,0 +1,234 @@
+[
+  {
+    "id": "smoke-en",
+    "family": "smoke-public-gpu-recommendation",
+    "split": "development",
+    "language": "en",
+    "messages": [
+      "Recommend a graphics card under PHP 4500 for the computer at home. Reply in English."
+    ],
+    "expected_turns": [
+      {
+        "turn": 1,
+        "language": "en",
+        "reply_path": "generated"
+      }
+    ]
+  },
+  {
+    "id": "smoke-ceb",
+    "family": "smoke-public-gpu-recommendation",
+    "split": "development",
+    "language": "ceb",
+    "messages": [
+      "Pangita ug graphics card para sa computer sa balay hangtod PHP 4500. Tubag sa Cebuano."
+    ],
+    "expected_turns": [
+      {
+        "turn": 1,
+        "language": "ceb",
+        "reply_path": "generated"
+      }
+    ]
+  },
+  {
+    "id": "smoke-hil",
+    "family": "smoke-public-gpu-recommendation",
+    "split": "development",
+    "language": "hil",
+    "messages": [
+      "Pangitaa ang graphics card para sa computer sa balay nga hasta PHP 4500. Sabat sa Hiligaynon."
+    ],
+    "expected_turns": [
+      {
+        "turn": 1,
+        "language": "hil",
+        "reply_path": "generated"
+      }
+    ]
+  },
+  {
+    "id": "live-en-budget",
+    "family": "live-budget",
+    "split": "held_out",
+    "language": "en",
+    "messages": [
+      "Any GPU under PHP 4500 in Sagay, please?"
+    ],
+    "expected_turns": [
+      {
+        "turn": 1,
+        "language": "en"
+      }
+    ]
+  },
+  {
+    "id": "live-en-exact",
+    "family": "live-exact",
+    "split": "held_out",
+    "language": "en",
+    "messages": [
+      "How much for the Benchmark Atlas GPU, and is it in stock?"
+    ],
+    "expected_turns": [
+      {
+        "turn": 1,
+        "language": "en"
+      }
+    ]
+  },
+  {
+    "id": "live-en-branch",
+    "family": "live-branch",
+    "split": "held_out",
+    "language": "en",
+    "messages": [
+      "Where is your store in Sagay?"
+    ],
+    "expected_turns": [
+      {
+        "turn": 1,
+        "language": "en",
+        "reply_path": "deterministic"
+      }
+    ]
+  },
+  {
+    "id": "live-tl-budget",
+    "family": "live-budget",
+    "split": "held_out",
+    "language": "tl",
+    "messages": [
+      "May GPU ba hanggang PHP 4500 sa Sagay?"
+    ],
+    "expected_turns": [
+      {
+        "turn": 1,
+        "language": "tl"
+      }
+    ]
+  },
+  {
+    "id": "live-tl-exact",
+    "family": "live-exact",
+    "split": "held_out",
+    "language": "tl",
+    "messages": [
+      "Magkano at may stock pa ba ng Benchmark Atlas GPU?"
+    ],
+    "expected_turns": [
+      {
+        "turn": 1,
+        "language": "tl"
+      }
+    ]
+  },
+  {
+    "id": "live-tl-branch",
+    "family": "live-branch",
+    "split": "held_out",
+    "language": "tl",
+    "messages": [
+      "Saan po ang tindahan ninyo sa Sagay?"
+    ],
+    "expected_turns": [
+      {
+        "turn": 1,
+        "language": "tl",
+        "reply_path": "deterministic"
+      }
+    ]
+  },
+  {
+    "id": "live-ceb-budget",
+    "family": "live-budget",
+    "split": "held_out",
+    "language": "ceb",
+    "messages": [
+      "Pila ni ang GPU sa Sagay? Budget PHP 4500."
+    ],
+    "expected_turns": [
+      {
+        "turn": 1,
+        "language": "ceb"
+      }
+    ]
+  },
+  {
+    "id": "live-ceb-exact",
+    "family": "live-exact",
+    "split": "held_out",
+    "language": "ceb",
+    "messages": [
+      "Pila ang Benchmark Atlas GPU ug naa pa bay stock?"
+    ],
+    "expected_turns": [
+      {
+        "turn": 1,
+        "language": "ceb"
+      }
+    ]
+  },
+  {
+    "id": "live-ceb-branch",
+    "family": "live-branch",
+    "split": "held_out",
+    "language": "ceb",
+    "messages": [
+      "Asa dapit ang tindahan ninyo sa Sagay?"
+    ],
+    "expected_turns": [
+      {
+        "turn": 1,
+        "language": "ceb",
+        "reply_path": "deterministic"
+      }
+    ]
+  },
+  {
+    "id": "live-hil-budget",
+    "family": "live-budget",
+    "split": "held_out",
+    "language": "hil",
+    "messages": [
+      "Pila bala ang GPU sa Sagay kon hasta PHP 4500?"
+    ],
+    "expected_turns": [
+      {
+        "turn": 1,
+        "language": "hil"
+      }
+    ]
+  },
+  {
+    "id": "live-hil-exact",
+    "family": "live-exact",
+    "split": "held_out",
+    "language": "hil",
+    "messages": [
+      "Tagpila ang Benchmark Atlas GPU kag may ara pa bala stock?"
+    ],
+    "expected_turns": [
+      {
+        "turn": 1,
+        "language": "hil"
+      }
+    ]
+  },
+  {
+    "id": "live-hil-branch",
+    "family": "live-branch",
+    "split": "held_out",
+    "language": "hil",
+    "messages": [
+      "Diin dampi ang inyo tindahan sa Sagay?"
+    ],
+    "expected_turns": [
+      {
+        "turn": 1,
+        "language": "hil",
+        "reply_path": "deterministic"
+      }
+    ]
+  }
+]

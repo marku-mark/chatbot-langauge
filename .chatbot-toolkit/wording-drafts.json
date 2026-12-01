@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "entries": [
+    {"kind": "templates", "id": "ask_budget", "language": "en", "text": "Here are a few available options. What’s your budget?"},
+    {"kind": "templates", "id": "ask_budget", "language": "tl", "text": "Narito ang ilang available na pagpipilian. Magkano ang budget mo?"},
+    {"kind": "templates", "id": "ask_budget", "language": "ceb", "text": "Aniay pipila ka available nga kapilian. Pila imong budget?"},
+    {"kind": "templates", "id": "ask_budget", "language": "hil", "text": "Ari ang pila ka available nga kapilian. Pila ang imo budget?"},
+    {"kind": "templates", "id": "ask_branch", "language": "en", "text": "Which branch did you mean: {branches}?"},
+    {"kind": "templates", "id": "ask_branch", "language": "tl", "text": "Aling branch ang tinutukoy mo: {branches}?"},
+    {"kind": "templates", "id": "ask_branch", "language": "ceb", "text": "Unsang branch imong pasabot: {branches}?"},
+    {"kind": "templates", "id": "ask_branch", "language": "hil", "text": "Ano nga branch ang imo ginatumod: {branches}?"},
+    {"kind": "examples", "id": "no_match", "language": "en", "text": "I didn’t find a match. Would you like me to check a higher budget?"},
+    {"kind": "examples", "id": "no_match", "language": "tl", "text": "Wala akong nakitang tugma. Gusto mo bang tumingin sa mas mataas na budget?"},
+    {"kind": "examples", "id": "no_match", "language": "ceb", "text": "Wala koy nakitang tugma. Gusto ka nga mangita ta sa mas taas nga budget?"},
+    {"kind": "examples", "id": "no_match", "language": "hil", "text": "Wala ako sing nakita nga nagaigo. Gusto mo nga usisaon ta ang mas mataas nga budget?"}
+  ]
+}
