@@ -6,6 +6,8 @@ import json
 import math
 from pathlib import Path
 
+from reply_format import validate_format
+
 LANGUAGES = {"en", "tl", "ceb", "hil"}
 SPLITS = {"development", "held_out"}
 CATEGORIES = {"product", "store", "order", "faq", "unsupported"}
@@ -110,6 +112,7 @@ def validate(cases):
         "expected_clarification",
         "parts",
         "expected_turns",
+        "reply_formats",
         "family",
         "split",
     }
@@ -131,6 +134,15 @@ def validate(cases):
             require(isinstance(category, str) and category in CATEGORIES, f"{label}: unsupported category.")
         if "expected_clarification" in case:
             require(isinstance(case["expected_clarification"], bool), f"{label}: clarification label must be boolean.")
+        if "reply_formats" in case:
+            formats = case["reply_formats"]
+            turn_keys = {str(number) for number in range(1, len(messages) + 1)}
+            require(
+                isinstance(formats, dict)
+                and formats.keys() <= turn_keys
+                and all(validate_format(spec) for spec in formats.values()),
+                f"{label}: invalid reply format expectations.",
+            )
         for key in ("contains", "not_contains"):
             if key in case:
                 validate_list(case[key], 20, lambda item: text_within(item, 200), label)

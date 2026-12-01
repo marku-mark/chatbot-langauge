@@ -48,6 +48,7 @@
     "split": "development",
     "language": "en",
     "messages": ["What is the price of Benchmark Atlas GPU?"],
+    "reply_formats": {"1": {"kind": "products", "products": ["Benchmark Atlas GPU"]}},
     "expected_category": "product",
     "contains": ["Benchmark Atlas GPU", "4,000"]
   },
@@ -57,6 +58,7 @@
     "split": "development",
     "language": "en",
     "messages": ["How do I use PC Builder?"],
+    "reply_formats": {"1": {"kind": "text"}},
     "expected_category": "faq",
     "contains": ["PC Builder"]
   },
@@ -74,6 +76,7 @@
     "split": "development",
     "language": "hil",
     "messages": ["Tagpila gid ang Benchmark Atlas GPU?"],
+    "reply_formats": {"1": {"kind": "products", "products": ["Benchmark Atlas GPU"]}},
     "expected_turns": [{"turn": 1, "language": "hil"}],
     "contains": ["Benchmark Atlas GPU", "Presyo: PHP 4,000"]
   },
@@ -83,6 +86,7 @@
     "split": "development",
     "language": "ceb",
     "messages": ["Pila gyud ang Benchmark Atlas GPU?"],
+    "reply_formats": {"1": {"kind": "products", "products": ["Benchmark Atlas GPU"]}},
     "expected_turns": [{"turn": 1, "language": "ceb"}],
     "contains": ["Benchmark Atlas GPU", "Presyo: PHP 4,000"]
   },
@@ -92,6 +96,7 @@
     "split": "development",
     "language": "tl",
     "messages": ["Magkano po ang Benchmark Atlas GPU?"],
+    "reply_formats": {"1": {"kind": "products", "products": ["Benchmark Atlas GPU"]}},
     "expected_turns": [{"turn": 1, "language": "tl"}],
     "contains": ["Benchmark Atlas GPU", "4,000"]
   },
@@ -101,6 +106,7 @@
     "split": "held_out",
     "language": "en",
     "messages": ["How much is the Benchmark Retired GPU?"],
+    "reply_formats": {"1": {"kind": "text"}},
     "expected_turns": [{"turn": 1, "language": "en"}],
     "not_contains": ["3,000"]
   },
@@ -110,6 +116,7 @@
     "split": "development",
     "language": "en",
     "messages": ["How much is Benchmark Atlas GPU and where is your store?"],
+    "reply_formats": {"1": {"kind": "clarification"}},
     "expected_turns": [{"turn": 1, "language": "en"}],
     "contains": ["Which would you like to ask about first"]
   },

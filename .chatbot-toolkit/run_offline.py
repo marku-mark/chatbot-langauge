@@ -8,6 +8,7 @@ import tempfile
 from pathlib import Path
 
 from evaluate import LANGUAGES, summarize, validate
+from reply_format import check_report
 
 TOOLKIT = Path(__file__).resolve().parent
 
@@ -31,6 +32,20 @@ def artisan(root: Path, env: dict[str, str], *args: str, timeout: int = 180) -> 
         timeout=timeout,
         check=False,
     )
+
+
+def remove_choice_context(report: dict) -> None:
+    for case in report["results"]:
+        for turn in case["turns"]:
+            presentation = turn.get("presentation")
+            if not isinstance(presentation, dict):
+                continue
+            sections = presentation.get("sections")
+            for block in [presentation, *(sections if isinstance(sections, list) else [])]:
+                if not isinstance(block, dict):
+                    continue
+                block.pop("choice_context", None)
+                block.pop("choice_expires_at", None)
 
 
 def run(
@@ -60,7 +75,8 @@ def run(
         sqlite = temp / "catalog.sqlite"
         sqlite.touch()
         fixture = temp / "cases.json"
-        fixture.write_text(json.dumps(cases, ensure_ascii=False), encoding="utf-8")
+        laravel_cases = [{key: value for key, value in case.items() if key != "reply_formats"} for case in cases]
+        fixture.write_text(json.dumps(laravel_cases, ensure_ascii=False), encoding="utf-8")
         env = os.environ | {
             "APP_ENV": "testing",
             "APP_CONFIG_CACHE": str(temp / "config.php"),
@@ -106,9 +122,12 @@ def run(
         except ValueError:
             raise RuntimeError(f"Laravel did not emit an offline report (exit {result.returncode}).") from None
         summary["revisions"] = {"laravel": revision(root), "python": revision(TOOLKIT.parent)}
+        findings = check_report(report, cases)
+        remove_choice_context(report)
+        report["reply_format"] = summary["reply_format"] = {"passed": not findings, "findings": findings}
         if prepare_reviews:
             summary["review_packet"] = report.get("review_packet")
-        return report, summary, result.returncode
+        return report, summary, result.returncode or int(bool(findings))
 
 
 def main() -> None:
