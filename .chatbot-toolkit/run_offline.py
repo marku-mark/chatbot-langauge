@@ -7,7 +7,7 @@ import subprocess
 import tempfile
 from pathlib import Path
 
-from evaluate import summarize, validate
+from evaluate import LANGUAGES, summarize, validate
 
 TOOLKIT = Path(__file__).resolve().parent
 
@@ -42,7 +42,11 @@ def run(
     reviews: Path | None = None,
     prepare_reviews: bool = False,
     include_capstone_regression: bool = False,
+    hint_languages: str = "en,tl,ceb,hil",
 ) -> tuple[dict, dict, int]:
+    allowed_languages = [code.strip() for code in hint_languages.split(",")]
+    if not set(allowed_languages) <= LANGUAGES:
+        raise ValueError("Hint languages must be a comma-separated list of en, tl, ceb, or hil.")
     cases = json.loads(dataset.read_text(encoding="utf-8-sig"))
     validate(cases)
     if include_capstone_regression:
@@ -77,6 +81,7 @@ def run(
             "CHATBOT_ADAPTIVE_PIPELINE": "false",
             "CHATBOT_LOCALIZATION_ENABLED": "true",
             "CHATBOT_LANGUAGE_HINT_MODE": "off",
+            "CHATBOT_LANGUAGE_HINT_LANGUAGES": ",".join(allowed_languages),
         }
         for command in (("migrate", "--force"), ("db:seed", "--class=ChatbotEvaluationCatalogSeeder", "--force")):
             setup = artisan(root, env, *command)
@@ -111,6 +116,7 @@ def main() -> None:
     parser.add_argument("--capstone", type=Path, required=True)
     parser.add_argument("--dataset", type=Path, default=TOOLKIT / "cases.json")
     parser.add_argument("--hints", type=Path)
+    parser.add_argument("--hint-languages", default="en,tl,ceb,hil", help="Languages allowed in offline replay.")
     parser.add_argument("--split", choices=["development", "held_out"])
     parser.add_argument("--include-capstone-regression", action="store_true", help="Add Capstone's regression corpus.")
     parser.add_argument("--report", type=Path)
@@ -126,6 +132,7 @@ def main() -> None:
             reviews=args.reviews.resolve() if args.reviews else None,
             prepare_reviews=args.prepare_reviews,
             include_capstone_regression=args.include_capstone_regression,
+            hint_languages=args.hint_languages,
         )
         if args.report:
             args.report.write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")

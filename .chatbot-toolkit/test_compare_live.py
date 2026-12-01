@@ -76,13 +76,20 @@ def test_reviewed_ranking_counts_relevant_documents_missing_from_short_result_li
     assert ndcg(turn, {"1": 3}) is None
 
 
-def test_staging_comparison_reports_hint_latency_and_rejects_observe_that_applies_a_hint():
+@pytest.mark.parametrize(
+    ("outcome", "duration", "attempts", "gate"),
+    [("eligible", None, 0, False), ("accepted", 54, 1, True), ("unavailable", 151, 1, False)],
+)
+def test_staging_comparison_reports_hint_latency_and_rejects_observe_that_applies_a_hint(
+    outcome, duration, attempts, gate
+):
     config = {
         "staging_comparison": True,
         "pipeline_version": "test-commit",
         "configuration": {},
         "catalog_version": "frozen-v1",
         "live_pause_ms": 0,
+        "language_hint_languages": ["hil"],
     }
     baseline = report("generated", "before") | config | {"language_hint_mode": "off"}
     candidate = (
@@ -94,17 +101,28 @@ def test_staging_comparison_reports_hint_latency_and_rejects_observe_that_applie
         }
     )
     turn = candidate["results"][0]["turns"][0]
-    turn["language_hint_observation"] = {"outcome": "accepted", "language": "hil", "duration_ms": 54}
+    turn["language_hint_observation"] = {
+        "outcome": outcome,
+        "language": "hil" if outcome == "accepted" else None,
+        "duration_ms": duration,
+    }
     turn["usage"] |= {"input_tokens": 62, "output_tokens": 10}
 
     compared = compare_live(baseline, candidate)
 
-    assert compared["hint_observation"]["p95_ms"] == 54
+    assert compared["hint_observation"]["eligible_turns"] == 1
+    assert compared["hint_observation"]["attempts"] == attempts
+    assert compared["hint_observation"]["p95_ms"] == duration
+    assert compared["hint_observation"]["latency_gate_met"] is gate
     assert compared["hint_observation"]["observe_reply_language_changes"] == []
     assert compared["summary"]["candidate"]["all"]["p95_ms_by_reply_path"] == {"generated": 100}
     assert compared["summary"]["candidate"]["all"]["input_tokens"] == 62
     with pytest.raises(ValueError, match="pipeline_version"):
         compare_live(baseline, candidate | {"pipeline_version": "different"})
+    with pytest.raises(ValueError, match="configuration"):
+        compare_live(baseline, candidate | {"configuration": {"typed_claims": True}})
+    with pytest.raises(ValueError, match="language_hint_languages"):
+        compare_live(baseline, candidate | {"language_hint_languages": ["ceb"]})
     turn["language_hint"] = "hil"
     with pytest.raises(ValueError, match="Observe arm applied"):
         compare_live(baseline, candidate)

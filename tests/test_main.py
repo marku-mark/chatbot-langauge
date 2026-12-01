@@ -31,17 +31,30 @@ def test_the_api_responds() -> None:
 
 
 def test_chatbot_forwards_the_message_and_context_as_a_guest(monkeypatch: MonkeyPatch) -> None:
-    payload = {"message": "Asa ang tindahan?", "context_token": "previous-token"}
-    reply = {
-        "data": {
-            "message": "Visit our Sagay branch.",
-            "source": "deterministic",
-            "context_token": "next-token",
-            "language": "ceb",
-        }
-    }
+    first = {"message": "Asa ang tindahan?"}
+    follow_up = {"message": "What time does it open?", "context_token": "branch-context"}
+    replies = [
+        {
+            "data": {
+                "message": "Visit our Sagay branch.",
+                "source": "deterministic",
+                "context_token": "branch-context",
+                "language": "ceb",
+            }
+        },
+        {
+            "data": {
+                "message": "The branch opens at 9 AM.",
+                "source": "deterministic",
+                "context_token": "hours-context",
+                "language": "en",
+            }
+        },
+    ]
+    turns = iter(zip([first, follow_up], replies, strict=True))
 
     def capstone(request: Request, timeout: int) -> BytesIO:
+        payload, reply = next(turns)
         assert request.full_url == "https://capstone.test/api/v1/chatbot"
         assert request.get_method() == "POST"
         assert request.data is not None
@@ -52,10 +65,16 @@ def test_chatbot_forwards_the_message_and_context_as_a_guest(monkeypatch: Monkey
 
     monkeypatch.setenv("CAPSTONE_BASE_URL", "https://capstone.test/")
     monkeypatch.setattr(main, "urlopen", capstone)
-    response = client.post("/api/chatbot", json=payload, headers={"Authorization": "Bearer client-token"})
+    response = client.post("/api/chatbot", json=first, headers={"Authorization": "Bearer client-token"})
+    follow_up_response = client.post(
+        "/api/chatbot",
+        json={**follow_up, "context_token": response.json()["data"]["context_token"]},
+    )
 
     assert response.status_code == 200
-    assert response.json() == reply
+    assert response.json() == replies[0]
+    assert follow_up_response.status_code == 200
+    assert follow_up_response.json() == replies[1]
 
 
 def test_chatbot_reports_unavailable_capstone(monkeypatch: MonkeyPatch) -> None:

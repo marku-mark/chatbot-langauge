@@ -117,6 +117,10 @@ def compare_live(baseline: dict, candidate: dict, *, review_key=None, reviews=No
         for field in ("pipeline_version", "configuration", "catalog_version", "live_pause_ms"):
             require(field in baseline and baseline[field] == candidate.get(field), f"Reports differ on {field}.")
         require(
+            baseline.get("language_hint_languages") == candidate.get("language_hint_languages"),
+            "Reports differ on language_hint_languages.",
+        )
+        require(
             baseline.get("language_hint_mode") == "off"
             and candidate.get("language_hint_mode") in ("observe", "enabled")
             and bool(candidate.get("language_hint_model")),
@@ -145,10 +149,18 @@ def compare_live(baseline: dict, candidate: dict, *, review_key=None, reviews=No
             if staging:
                 observation = b.get("language_hint_observation")
                 if observation is not None:
-                    hint_outcomes[observation["outcome"]] += 1
+                    outcome = observation["outcome"]
+                    hint_outcomes[outcome] += 1
                     duration = observation["duration_ms"]
-                    require(type(duration) is int and duration >= 0, f"Invalid hint latency: {key}.")
-                    hint_durations.append(duration)
+                    if outcome == "eligible":
+                        require(duration is None, f"An unattempted hint has timing: {key}.")
+                    else:
+                        require(
+                            outcome in {"accepted", "abstained", "language_disabled", "unavailable"},
+                            f"Unknown hint outcome: {key}.",
+                        )
+                        require(type(duration) is int and duration >= 0, f"Invalid hint latency: {key}.")
+                        hint_durations.append(duration)
                 if candidate["language_hint_mode"] == "observe":
                     require(b.get("language_hint") is None, f"Observe arm applied a hint: {key}.")
                     if a["language"] != b["language"]:
@@ -204,6 +216,7 @@ def compare_live(baseline: dict, candidate: dict, *, review_key=None, reviews=No
                 for path in sorted(PATHS)
                 if (samples := durations[side, cohort, path])
             }
+    hint_p95 = sorted(hint_durations)[ceil(0.95 * len(hint_durations)) - 1] if hint_durations else None
     return {
         "model": candidate["configured_model"],
         "dataset_hash": candidate["dataset_hash"],
@@ -214,9 +227,13 @@ def compare_live(baseline: dict, candidate: dict, *, review_key=None, reviews=No
         "hint_observation": {
             "model": candidate.get("language_hint_model"),
             "mode": candidate.get("language_hint_mode"),
+            "eligible_turns": sum(hint_outcomes.values()),
             "attempts": len(hint_durations),
             "outcomes": dict(hint_outcomes),
-            "p95_ms": sorted(hint_durations)[ceil(0.95 * len(hint_durations)) - 1] if hint_durations else None,
+            "p95_ms": hint_p95,
+            "latency_gate_met": (
+                hint_p95 is not None and hint_p95 <= 150 and len(hint_durations) > hint_outcomes["unavailable"]
+            ),
             "observe_reply_language_changes": observe_reply_language_changes,
         }
         if staging

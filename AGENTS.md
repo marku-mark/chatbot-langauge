@@ -7,7 +7,7 @@ A minimal [FastAPI](https://fastapi.tiangolo.com) app on Python 3.14, managed wi
 | Task | Command |
 |---|---|
 | Install dependencies | `uv sync` |
-| Run locally, reloading on changes | `uv run uvicorn app.main:app --reload --port 3000` |
+| Run locally, reloading on changes | `uv run --env-file .env uvicorn app.main:app --reload --port 3000` |
 | Run the tests | `uv run pytest` |
 | Lint | `uv run ruff check .` |
 | Check formatting | `uv run ruff format --check .` |

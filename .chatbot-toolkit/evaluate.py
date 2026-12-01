@@ -358,6 +358,10 @@ def compare_hints(off, reference, candidate, reviews):
         "Hint comparisons must share the same pipeline_version.",
     )
     for arm in (reference, candidate):
+        require(
+            off.get("language_hint_languages") == arm.get("language_hint_languages"),
+            "Hint comparisons must share the same language hint allowlist.",
+        )
         compare(off, arm)
     packet = hint_review_packet(off)
     require(isinstance(reviews, dict) and set(reviews) <= set(packet), "Unknown label review entries.")

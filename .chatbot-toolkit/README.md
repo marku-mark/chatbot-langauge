@@ -115,11 +115,13 @@ uv run python .chatbot-toolkit/run_offline.py --capstone ../battlefront-capstone
 uv run python .chatbot-toolkit/evaluate.py compare candidate-off.json --candidate candidate-on.json
 ```
 
+The offline runner uses `en,tl,ceb,hil` by default. Pass the same `--hint-languages` value to every arm when evaluating a subset. Direct Artisan replays use Laravel's `CHATBOT_LANGUAGE_HINT_LANGUAGES` setting and require an explicit allowlist to apply a hint.
+
 Set Python's `LANGUAGE_HINT_MODEL_PATH` to the reviewed artifact and configure the same server-only token in Python's `LANGUAGE_HINT_TOKEN` and Laravel's `CHATBOT_LANGUAGE_HINT_TOKEN`. Put the internal route behind a private TLS ingress and set `CHATBOT_LANGUAGE_HINT_ORIGIN` to that origin. Pin the artifact's version in `CHATBOT_LANGUAGE_HINT_MODEL_VERSION`. Use `CHATBOT_LANGUAGE_HINT_MODE=observe` with the intended `CHATBOT_LANGUAGE_HINT_LANGUAGES` to collect timings and decisions before changing replies. Use `enabled` only after the quality and latency gates pass, and use `off` for immediate rollback. The guest proxy uses its own `CAPSTONE_BASE_URL` and remains available without a language model.
 
 ### Battlefront release evaluation
 
-The benchmark pairs Capstone's original 200 regression cases with the Python toolkit's 100 additional cases. Those 100 have explicit families and partitions, with provisional language labels.
+The benchmark pairs Capstone's 200 regression cases with 104 Python toolkit cases. The toolkit cases have explicit families and partitions, with provisional language labels.
 
 ```powershell
 uv run python .chatbot-toolkit/run_offline.py --capstone ../battlefront-capstone --dataset .chatbot-toolkit/benchmark-cases.json --include-capstone-regression --report baseline.json
@@ -139,6 +141,6 @@ php artisan chatbot:evaluate @base --split=held_out --runs=3 --max-provider-call
 php artisan chatbot:evaluate @base --split=held_out --runs=3 --max-provider-calls=108 --live-language-hint > candidate.json
 ```
 
-Run the candidate command first with the configured helper in `observe`, then repeat with `enabled` for the reviewed languages. Save the two reports under separate private filenames. Use `compare_live.py baseline.json candidate.json` to compare the reports and see Python p95, reply-path p95, tokens and reply language changes. Keep the reports and review packets local. An evaluator failure can still produce a JSON report with per-case diagnostics. Staging results, reviewer approval and a separate representative latency run are required before customer rollout.
+Set the same language allowlist for the baseline and candidate. Run the candidate command first with the helper in `observe`, then repeat with `enabled` for the reviewed languages. Save the two reports under separate private filenames. The comparator counts skipped eligible turns separately from timed calls. An all-skipped run reports no p95 and does not satisfy the latency gate. Use `compare_live.py baseline.json candidate.json` to compare the reports and see Python p95, reply-path p95, tokens and reply language changes. Keep the reports and review packets local. An evaluator failure can still produce a JSON report with per-case diagnostics. Staging results, reviewer approval and a separate representative latency run are required before customer rollout.
 
 Research references for this workflow include the [LinCE benchmark](https://aclanthology.org/2020.lrec-1.223/), [scikit-learn grouped validation](https://scikit-learn.org/stable/modules/cross_validation.html#stratifiedgroupkfold), [Qdrant rank fusion](https://qdrant.tech/documentation/search/hybrid-queries/), [Gemini rate limits](https://ai.google.dev/gemini-api/docs/rate-limits), and [RAGTruth claim annotation](https://aclanthology.org/2024.acl-long.585/).
