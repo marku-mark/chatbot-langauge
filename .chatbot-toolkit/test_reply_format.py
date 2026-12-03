@@ -124,6 +124,36 @@ def test_unlabeled_price_listing_flags_only_the_matching_card():
     ]
 
 
+@pytest.mark.parametrize(
+    ("language", "status", "label", "quantity", "suffix"),
+    [
+        ("en", "In stock at Sagay", "Available quantity", 17, "available"),
+        ("ceb", "Gamay na lang ang stock sa Sagay", "Kadaghanon nga available", 1, "ang available"),
+        ("tl", "Walang stock sa Sagay", "Bilang na available", 0, "ang available"),
+        ("hil", "May stock sa Sagay", "Kadamuon nga available", 42, "ang available"),
+    ],
+)
+def test_stock_evidence_matches_a_card_with_the_same_status_and_count(language, status, label, quantity, suffix):
+    product = card(language)
+    product["stock"] = f"{status} — {quantity} {suffix}"
+    section = {"intro": f"Matching options.\n\n{status}.\n**{label}:**{quantity}.", "products": [product]}
+    turn = {"language": language, "presentation": {"sections": [section]}}
+    assert check_turn(turn, {}) == [
+        {
+            "rule": "repeated_card_field",
+            "path": "presentation.sections[0].intro.paragraph[2]",
+            "conflicts_with": "presentation.sections[0].products[0].stock",
+        }
+    ]
+    for distinct in (
+        f"{status}. {label}: {quantity + 1}.",
+        f"{status.replace('Sagay', 'Escalante')}. {label}: {quantity}.",
+        f"{status}. {label}: {quantity}. Confirm motherboard compatibility before buying.",
+    ):
+        section["intro"] = f"Matching options.\n\n{distinct}"
+        assert check_turn(turn, {}) == []
+
+
 def test_saved_report_keeps_choice_labels_without_choice_tokens():
     choice = {"label": "Memory", "question": "Show RAM"}
     block = {"choice_context": "opaque", "choice_expires_at": 123, "choices": [choice]}

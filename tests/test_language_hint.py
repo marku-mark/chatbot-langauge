@@ -20,6 +20,18 @@ def fixture_model(tmp_path: Path) -> Path:
     return path
 
 
+def test_corrupt_legacy_counts_disable_only_language_hint(tmp_path: Path, monkeypatch: MonkeyPatch) -> None:
+    path = fixture_model(tmp_path)
+    artifact = json.loads(path.read_text(encoding="utf-8"))
+    artifact["counts"]["en"]["ho"] += 1
+    path.write_text(json.dumps(artifact), encoding="utf-8")
+    monkeypatch.setenv("LANGUAGE_HINT_MODEL_PATH", str(path))
+    monkeypatch.setenv("LANGUAGE_HINT_TOKEN", "test-only-token")
+    with TestClient(app) as client:
+        assert client.post("/internal/v1/language-hint", json={"markers": ["how", "much"]}).status_code == 404
+        assert client.get("/api").status_code == 200
+
+
 def test_private_language_hint_uses_the_versioned_model(tmp_path: Path, monkeypatch: MonkeyPatch) -> None:
     path = fixture_model(tmp_path)
     monkeypatch.setenv("LANGUAGE_HINT_MODEL_PATH", str(path))

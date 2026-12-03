@@ -49,17 +49,23 @@ class LanguageModel:
         score, margin = data["minimum_score"], data["minimum_margin"]
         if (
             not isinstance(version, str)
-            or re.fullmatch(r"[A-Za-z0-9_.-]{1,64}", version) is None
+            or re.fullmatch(r"[a-f0-9]{64}", version) is None
+            or set(data) != {"version", "counts", "minimum_score", "minimum_margin"}
+            or not isinstance(counts, dict)
             or set(counts) != set(LANGUAGES)
             or any(
                 not isinstance(row, dict)
                 or not row
-                or any(not 2 <= len(gram) <= 4 or type(n) is not int or n <= 0 for gram, n in row.items())
+                or any(not 2 <= len(gram) <= 4 or type(n) is not int or not 0 < n <= 2**53 for gram, n in row.items())
                 for row in counts.values()
             )
             or any(type(value) not in (int, float) or not 0 < value < 1 for value in (score, margin))
         ):
             raise ValueError("Invalid language model artifact.")
+        if version != PortableLanguageModel.fingerprint(
+            {key: value for key, value in data.items() if key != "version"}
+        ):
+            raise ValueError("Invalid language model checksum.")
         return cls(version, counts, score, margin)
 
     @cached_property

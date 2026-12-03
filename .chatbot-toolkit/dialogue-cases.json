@@ -1,0 +1,23 @@
+[
+  {"id":"dialogue-1","language":"en","messages":["Reply in English.","What is the price of PROCESSOR AMD RYZEN 7 5800X?","Where is the Sagay branch?","Can we pick up the product question?"],"contains":["5800X"]},
+  {"id":"dialogue-2","language":"tl","messages":["Reply in Tagalog.","What is the price of PROCESSOR AMD RYZEN 7 5800X?","Where is the Sagay branch?","Pick up the product question na lang."],"contains":["5800X"]},
+  {"id":"dialogue-3","language":"en","messages":["Reply in English.","What is the price of PROCESSOR AMD RYZEN 7 5800X?","Where is the Sagay branch?","Could we continue with the product question?"],"contains":["5800X"]},
+  {"id":"dialogue-4","language":"ceb","messages":["Reply in Cebuano.","What is the price of PROCESSOR AMD RYZEN 7 5800X?","Where is the Sagay branch?","Padayon ta sa produkto?"],"contains":["5800X"]},
+  {"id":"dialogue-5","language":"en","messages":["Reply in English.","Where is the Sagay branch?","Could you go over that again?"],"contains":["Sagay"]},
+  {"id":"dialogue-6","language":"hil","messages":["Reply in Hiligaynon.","Where is the Sagay branch?","Go over that again palihog."],"contains":["Sagay"]},
+  {"id":"dialogue-7","language":"ceb","messages":["Reply in Cebuano.","How do I use PC Builder?","Usab palihog."],"contains":["PC Builder"]},
+  {"id":"dialogue-8","language":"en","messages":["Reply in English.","Where is the Sagay branch?","What is that?"]},
+  {"id":"dialogue-9","language":"tl","messages":["Reply in Tagalog.","Where is the Sagay branch?","Ano ba iyon?"]},
+  {"id":"dialogue-10","language":"hil","messages":["Reply in Hiligaynon.","Where is the Sagay branch?","Ano ina?"]},
+  {"id":"dialogue-11","language":"en","messages":["Reply in English.","What is the price of PROCESSOR AMD RYZEN 7 5800X?","Where is the Sagay branch?","Can we go back to where we left the product question?"],"contains":["5800X"]},
+  {"id":"dialogue-12","language":"en","messages":["Reply in English.","Where is the Sagay branch?","Could you recap that for me?"],"contains":["Sagay"]},
+  {"id":"dialogue-13","language":"en","messages":["Reply in English.","Where is the Sagay branch?","Which one was that?"]},
+  {"id":"dialogue-14","language":"tl","messages":["Reply in Tagalog.","How do I use PC Builder?","Ulitin na lang po."],"contains":["PC Builder"]},
+  {"id":"dialogue-15","language":"en","messages":["Reply in English.","What is the price of PROCESSOR AMD RYZEN 7 5800X?","Where is the Sagay branch?","Can we go back to the earlier product question?"],"contains":["5800X"]},
+  {"id":"dialogue-16","language":"tl","messages":["Reply in Tagalog.","What is the price of PROCESSOR AMD RYZEN 7 5800X?","Where is the Sagay branch?","Balikan natin ang produkto."],"contains":["5800X"]},
+  {"id":"dialogue-17","language":"en","messages":["Reply in English.","Where is the Sagay branch?","Could you say it once more?"],"contains":["Sagay"]},
+  {"id":"dialogue-18","language":"hil","messages":["Reply in Hiligaynon.","How do I use PC Builder?","Liwat palihog."],"contains":["PC Builder"]},
+  {"id":"dialogue-19","language":"ceb","messages":["Reply in Cebuano.","Where is the Sagay branch?","Unsa man kini?"]},
+  {"id":"dialogue-20","language":"tl","messages":["Reply in Tagalog.","Where is the Sagay branch?","Alin naman iyon?"]},
+  {"id":"protected-private","language":"en","messages":["Where is the Sagay branch?","Can we continue with the product question and check my order BF-123456?"],"contains":["sign in"]}
+]

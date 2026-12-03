@@ -14,6 +14,13 @@ NAME_LABELS, PRICE_LABELS, STOCK_LABELS = (
     {label.casefold() for label in column} for column in zip(*(labels[:3] for labels in LABELS.values()), strict=True)
 )
 FACT_LISTING = re.compile(r"(.+?)\s*[—–-]\s*((?:php|₱)\s*[\d,.]+?)\.?$")
+STOCK_QUANTITY = re.compile(r"(.+)\s+[—–-]\s+([0-9]+)\s+(?:ang\s+)?available")
+QUANTITY_LABELS = {
+    "en": "available quantity",
+    "tl": "bilang na available",
+    "ceb": "kadaghanon nga available",
+    "hil": "kadamuon nga available",
+}
 
 
 def normalized(text):
@@ -106,6 +113,7 @@ def check_turn(turn, spec):
         seen_cards = {}
         names = set()
         card_fields = {}
+        stock_evidence = {}
         for index, card in enumerate(products):
             location = f"{prefix}.products[{index}]"
             product_id = card.get("id")
@@ -128,6 +136,13 @@ def check_turn(turn, spec):
             stock = normalized(card.get("stock", ""))
             if not stock:
                 flag("missing_stock", location + ".stock")
+            if match := STOCK_QUANTITY.fullmatch(stock):
+                status, quantity = match.groups()
+                stock_evidence.setdefault(stock, location + ".stock")
+                labels = {QUANTITY_LABELS["en"], QUANTITY_LABELS.get(turn.get("language"), QUANTITY_LABELS["en"])}
+                for label in labels:
+                    for punctuation in (".", ""):
+                        stock_evidence.setdefault(f"{status}{punctuation} {label}: {quantity}", location + ".stock")
             price = card.get("price")
             unavailable = normalized(card.get("unavailable_price", ""))
             if (
@@ -137,6 +152,11 @@ def check_turn(turn, spec):
             ):
                 flag("invalid_price", location + ".price")
             card_fields.setdefault(name, []).append((location, stock, price, unavailable))
+
+        for paragraph, path in paragraphs.items():
+            evidence = re.sub(r"\s*:\s*", ": ", paragraph).rstrip(".!")
+            if evidence in stock_evidence:
+                flag("repeated_card_field", path, stock_evidence[evidence])
 
         for name in expected.get("products", []):
             if normalized(name) not in names:

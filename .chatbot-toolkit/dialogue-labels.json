@@ -1,0 +1,22 @@
+[
+  {"case":"dialogue-1","turn":4,"family":"lift-topic","split":"development","action":"resume_product","reviewed":false},
+  {"case":"dialogue-2","turn":4,"family":"lift-topic","split":"development","action":"resume_product","reviewed":false},
+  {"case":"dialogue-3","turn":4,"family":"continue-topic","split":"development","action":"resume_product","reviewed":false},
+  {"case":"dialogue-4","turn":4,"family":"continue-topic","split":"development","action":"resume_product","reviewed":false},
+  {"case":"dialogue-5","turn":3,"family":"go-over","split":"development","action":"repeat_active","reviewed":false},
+  {"case":"dialogue-6","turn":3,"family":"go-over","split":"development","action":"repeat_active","reviewed":false},
+  {"case":"dialogue-7","turn":3,"family":"lit-repeat","split":"development","action":"repeat_active","reviewed":false},
+  {"case":"dialogue-8","turn":3,"family":"bare-reference","split":"development","action":"abstain","reviewed":false},
+  {"case":"dialogue-9","turn":3,"family":"bare-reference","split":"development","action":"abstain","reviewed":false},
+  {"case":"dialogue-10","turn":3,"family":"bare-reference","split":"development","action":"abstain","reviewed":false},
+  {"case":"dialogue-11","turn":4,"family":"left-off","split":"calibration","action":"resume_product","reviewed":false},
+  {"case":"dialogue-12","turn":3,"family":"recap","split":"calibration","action":"repeat_active","reviewed":false},
+  {"case":"dialogue-13","turn":3,"family":"unanchored","split":"calibration","action":"abstain","reviewed":false},
+  {"case":"dialogue-14","turn":3,"family":"ulitin","split":"calibration","action":"repeat_active","reviewed":false},
+  {"case":"dialogue-15","turn":4,"family":"back-earlier","split":"held_out","action":"resume_product","reviewed":false},
+  {"case":"dialogue-16","turn":4,"family":"balikan","split":"held_out","action":"resume_product","reviewed":false},
+  {"case":"dialogue-17","turn":3,"family":"say-once","split":"held_out","action":"repeat_active","reviewed":false},
+  {"case":"dialogue-18","turn":3,"family":"liwat","split":"held_out","action":"repeat_active","reviewed":false},
+  {"case":"dialogue-19","turn":3,"family":"ambiguous","split":"held_out","action":"abstain","reviewed":false},
+  {"case":"dialogue-20","turn":3,"family":"ambiguous","split":"held_out","action":"abstain","reviewed":false}
+]

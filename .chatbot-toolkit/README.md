@@ -80,6 +80,50 @@ Run the gateway and helper tests together with `uv run pytest tests .chatbot-too
 
 ## Language hint evaluation and staging
 
+### Public dialogue suggestions
+
+The private `POST /internal/v1/dialogue-hint` route accepts versioned features from Laravel. Inputs contain cue IDs,
+a language code, public topic labels, and a product-reference count bucket. Laravel verifies each suggested action
+against the current conversation and fetches fresh facts through its existing resolvers. The public guest proxy keeps
+its existing message, context, and choice fields.
+
+Use the pinned public fixture catalog containing the Sagay branch, the AMD Ryzen 7 5800X product, and PC Builder
+help. From the sibling Capstone checkout, use PowerShell to capture a baseline. The evaluator can return exit 1 for
+the purposely unresolved turns and still emit a complete JSON report.
+
+```powershell
+$env:CHATBOT_DIALOGUE_REPAIR_ENABLED = 'true'
+$dataset = '../chatbot-langauge/.chatbot-toolkit/dialogue-cases.json'
+$baseline = Join-Path $env:TEMP 'battlefront-dialogue-baseline.json'
+$replay = Join-Path $env:TEMP 'battlefront-dialogue-replay.json'
+$candidate = Join-Path $env:TEMP 'battlefront-dialogue-candidate.json'
+php artisan chatbot:evaluate "--dataset=$dataset" --no-interaction | Set-Content -Encoding utf8 $baseline
+Push-Location ../chatbot-langauge
+uv run --group evaluation python -m app.dialogue_experiment $baseline .chatbot-toolkit/dialogue-labels.json $replay --provisional
+Pop-Location
+php artisan chatbot:evaluate "--dataset=$dataset" "--dialogue-hints=$replay" --no-interaction |
+    Set-Content -Encoding utf8 $candidate
+```
+
+Compare the held-out case IDs in the two reports. Dataset, pipeline, and catalog fingerprints must match. Review
+the expected answer checks together with the accepted-suggestion precision and coverage printed by the trainer.
+The bundled labels are provisional. A reviewed run requires separate development, calibration, and held-out
+conversation families and explicit reviewed labels. It can export a portable checksummed artifact with
+`--model PATH`. Provisional runs export replay only.
+
+For approved staging, route the internal path through private TLS ingress. Set `DIALOGUE_HINT_MODEL_PATH` to the
+reviewed artifact and set `DIALOGUE_HINT_TOKEN` in Python. In Laravel set `CHATBOT_DIALOGUE_HINT_ORIGIN` to the
+private HTTPS origin, `CHATBOT_DIALOGUE_HINT_TOKEN` to the matching secret, and
+`CHATBOT_DIALOGUE_HINT_MODEL_VERSION` to the exact artifact version. With dialogue repair enabled, set
+`CHATBOT_DIALOGUE_HINT_MODE=observe` to collect aggregate outcomes and latency buckets using
+`php artisan chatbot:diagnostics --no-interaction`. Observation leaves customer replies unchanged. Roll back by
+setting the mode to `off`. Keep runtime application of suggestions gated on the reviewed quality and latency
+criteria in the Capstone audit archive.
+
+Keep the guest proxy behind staging access controls until an independent ingress limiter and trusted proxy
+configuration are verified. The Laravel rate limiter sees the gateway's egress IP. The gateway does not forward
+caller identity headers.
+
 ### Compare the existing hint with scikit-learn offline
 
 Use an independent synthetic corpus with explicit `family` and `split` values for every conversation.
