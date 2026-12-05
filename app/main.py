@@ -22,6 +22,7 @@ from app.dialogue_hint import DialogueModel
 from app.dialogue_hint import router as dialogue_hint_router
 from app.language_hint import LanguageModel
 from app.language_hint import router as language_hint_router
+from app.reply_prompt import router as reply_prompt_router
 
 
 @asynccontextmanager
@@ -48,6 +49,7 @@ app.state.language_model = None
 app.state.dialogue_model = None
 app.include_router(language_hint_router)
 app.include_router(dialogue_hint_router)
+app.include_router(reply_prompt_router)
 
 
 @app.middleware("http")
